@@ -21,15 +21,6 @@ function App() {
 
       {phase === "success" && data && <StatusList components={data.components} />}
 
-      {/* {phase === "success" && data && (
-        <StatusList
-          components={[
-            ...data.components,
-            { id: "fake-1", name: "Test Outage", status: "major_outage", description: null, position: 99 },
-          ]}
-        />
-      )} */}
-
       {phase === "error" && errorMessage && (
         <ErrorBanner message={errorMessage} onRetry={refresh} />
       )}

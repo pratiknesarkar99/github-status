@@ -51,10 +51,12 @@ body {
   content: "";
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(to bottom,
-      rgba(0, 0, 0, 0) 0px,
-      rgba(0, 0, 0, 0.15) 1px,
-      rgba(0, 0, 0, 0) 2px);
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0.15) 1px,
+    rgba(0, 0, 0, 0) 2px
+  );
   pointer-events: none;
   z-index: 2;
 }
@@ -71,17 +73,14 @@ body {
 }
 
 @keyframes flicker {
-
   0%,
   97%,
   100% {
     opacity: 1;
   }
-
   98% {
     opacity: 0.85;
   }
-
   99% {
     opacity: 0.95;
   }
@@ -187,12 +186,10 @@ body {
 }
 
 @keyframes pulse {
-
   0%,
   100% {
     opacity: 1;
   }
-
   50% {
     opacity: 0.55;
   }

@@ -3,11 +3,12 @@ import type { StatusSummary } from "./types";
 const STATUS_ENDPOINT = "https://www.githubstatus.com/api/v2/summary.json";
 
 export class GithubStatusError extends Error {
-  public readonly cause?: unknown;
+  readonly cause?: unknown;
 
   constructor(message: string, cause?: unknown) {
     super(message);
     this.name = "GithubStatusError";
+    this.cause = cause;
   }
 }
 
@@ -15,13 +16,20 @@ export class GithubStatusError extends Error {
  * Fetches the current GitHub status summary.
  * Throws GithubStatusError on network failure, non-2xx response,
  * or a payload that doesn't match the expected shape.
+ *
+ * Accepts an optional AbortSignal so callers can cancel an in-flight
+ * request (e.g. if the user triggers a new fetch before the previous
+ * one resolves, preventing a stale response from overwriting a newer one).
  */
-export async function fetchGithubStatus(): Promise<StatusSummary> {
+export async function fetchGithubStatus(signal?: AbortSignal): Promise<StatusSummary> {
   let response: Response;
 
   try {
-    response = await fetch(STATUS_ENDPOINT);
+    response = await fetch(STATUS_ENDPOINT, { signal });
   } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      throw err;
+    }
     // Network failure, DNS issue, CORS block, offline, etc.
     throw new GithubStatusError("Could not reach GitHub status service.", err);
   }
