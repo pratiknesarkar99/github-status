@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { BootSequence } from "./components/BootSequence";
 import { ErrorBanner } from "./components/ErrorBanner";
 import { RefreshButton } from "./components/RefreshButton";
@@ -6,6 +7,22 @@ import { useGithubStatus } from "./hooks/useGithubStatus";
 
 function App() {
   const { phase, data, errorMessage, lastFetched, refresh } = useGithubStatus();
+
+  // Whether the boot animation has finished playing through. Tracked
+  // separately from the fetch's own success/error state so the two
+  // can resolve independently: a fast network shouldn't truncate the
+  // animation, and a slow network shouldn't leave it stalled, it just
+  // holds on the last line until the real result is ready.
+  const [bootAnimationDone, setBootAnimationDone] = useState(false);
+
+  const handleRefresh = () => {
+    setBootAnimationDone(false);
+    refresh();
+  };
+
+  const fetchSettled = phase === "success" || phase === "error";
+  const showBootSequence = phase === "booting" || (fetchSettled && !bootAnimationDone);
+  const showResult = fetchSettled && bootAnimationDone;
 
   return (
     <main className="crt-screen">
@@ -17,16 +34,18 @@ function App() {
         <p className="idle-message">PRESS "GET STATUS" TO CHECK SYSTEM HEALTH</p>
       )}
 
-      {phase === "booting" && <BootSequence />}
+      {showBootSequence && <BootSequence onComplete={() => setBootAnimationDone(true)} />}
 
-      {phase === "success" && data && <StatusList components={data.components} />}
+      {showResult && phase === "success" && data && (
+        <StatusList components={data.components} />
+      )}
 
-      {phase === "error" && errorMessage && (
-        <ErrorBanner message={errorMessage} onRetry={refresh} />
+      {showResult && phase === "error" && errorMessage && (
+        <ErrorBanner message={errorMessage} onRetry={handleRefresh} />
       )}
 
       <div className="controls">
-        <RefreshButton onClick={refresh} disabled={phase === "booting"} />
+        <RefreshButton onClick={handleRefresh} disabled={phase === "booting"} />
       </div>
 
       {lastFetched && (

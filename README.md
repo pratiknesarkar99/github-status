@@ -5,13 +5,13 @@ A retro CRT-styled dashboard that checks GitHub's live system status. Built as a
 ## Features
 
 - Fetches live status from GitHub's public Statuspage API (`https://www.githubstatus.com/api/v2/summary.json`), no scraping, no deprecated `request` package
-- Boot-sequence loading animation instead of a generic spinner
+- Boot-sequence loading animation that always plays to completion, decoupled from real fetch timing (see Bugs encountered)
 - Status rows color-coded by severity (green/amber/red), with a pulse animation on major outages
 - Explicit handling of three distinct failure modes: network failure, bad HTTP status, malformed payload
 - Cancels stale in-flight requests on rapid refresh (`AbortController`), so an old response can't overwrite a newer one
 - Top-level error boundary so an unexpected render bug shows a fallback screen instead of going blank
 - Retry on failure without reloading the page
-- Unit tests covering the fetch/error-normalization logic
+- Unit and component tests covering the fetch logic, the state machine hook, and severity rendering
 
 ## Architecture
 
@@ -47,6 +47,8 @@ The split between `api/` and everything else is deliberate: `githubStatus.ts` ha
 
 **Stale-response race on rapid refresh.** If a user clicked refresh again before the first request resolved, the slower response could overwrite a newer one depending on network timing. Fixed with `AbortController`: each call to `refresh()` aborts the previous in-flight request before starting a new one, and the hook ignores results from an aborted request.
 
+**Boot animation truncated or stalled depending on network speed.** The boot sequence originally ran on a fixed timer with no relationship to the real fetch. On a fast connection the animation would feel cut short once data arrived; on a slow connection there was no real signal to drive it further anyway (a single JSON fetch has no meaningful progress events). Fixed by decoupling the two: the boot animation always plays to completion on its own clock, and the real result (success or error) is only revealed once the animation finishes. If the fetch resolves first, the result is held briefly; if it resolves after, the animation holds on its last line (cursor still blinking) until data arrives.
+
 ## Setup
 
 ```bash
@@ -61,3 +63,7 @@ npx tsc --noEmit
 npm test
 npm run build
 ```
+
+## Known limitations
+
+- No end-to-end test exercising the full `App` flow (button click → boot sequence → rendered list); current tests cover the hook's state machine and one component directly, not the full integration
