@@ -2,6 +2,8 @@
 
 A retro CRT-styled dashboard that checks GitHub's live system status. Built as a Tier 1 portfolio project, intentionally over-engineered slightly (React + TypeScript instead of plain JS) to demonstrate typed API integration and error-handling patterns rather than just to fetch some JSON.
 
+<img width="1467" height="677" alt="image" src="https://github.com/user-attachments/assets/0ff9973c-8329-4b18-9d33-262a69ffa509" />
+
 ## Features
 
 - Fetches live status from GitHub's public Statuspage API (`https://www.githubstatus.com/api/v2/summary.json`), no scraping, no deprecated `request` package
